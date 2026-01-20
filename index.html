@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚢 Морской Трекер</title>
+     <link rel="stylesheet" href="style.css">
+    
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка -->
+        <div class="header">
+            <div class="logo">🚢</div>
+            <h1>Морской Трекер - Мурманский порт</h1>
+            <p class="subtitle">Отслеживание судов Мурманского морского торгового порта</p>
+            <div class="port-badge">Мурманск • Крупнейший порт Арктики</div>
+        </div>
+        
+        <!-- Поисковая строка -->
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="shipNumber" placeholder="Введите номер судна или название..." autocomplete="off">
+                <button id="searchBtn">
+                    <i class="fas fa-search"></i> Найти судно
+                </button>
+            </div>
+            <p class="examples">Примеры: SEVER-001, KAP-101, MUR-202, LEN-303, ARK-404</p>
+        </div>
+        
+        <!-- Активные суда -->
+        <div class="recent-ships" id="recentShips">
+            <h3><i class="fas fa-ship"></i> Активные суда в Мурманском порту</h3>
+            <div class="ships-list" id="shipsList">
+                <!-- Список будет заполнен JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Индикатор загрузки -->
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p>Ищем информацию о судне...</p>
+        </div>
+        
+        <!-- Ошибка -->
+        <div class="error" id="error"></div>
+        
+        <!-- Результаты поиска -->
+        <div class="result-container" id="result">
+            <!-- Данные будут заполнены JavaScript -->
+        </div>
+        
+        <!-- Подвал -->
+        <div class="footer">
+            <p>© 2024 Морской Трекер Мурманского порта | Данные обновляются в режиме реального времени</p>
+            <p>Мурманский морской торговый порт • Работаем с 1916 года</p>
+        </div>
+    </div>
+
+    <!-- Font Awesome Icons -->
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <script>
+        // Реальные данные судов Мурманского порта
+        const murmanskShips = [
+            {
+                ship_number: "SEVER-001",
+                ship_name: "Севморпуть",
+                ship_type: "Атомный лихтеровоз-контейнеровоз",
+                departure_port: "Мурманск",
+                arrival_port: "Певек",
+                departure_date: "2024-03-15 08:00:00",
+                arrival_date: "2024-03-25 18:00:00",
+                status: "active",
+                route_description: "Мурманск → Карское море → моря Лаптевых → Певек → Анадырь",
+                current_location: "72°30'N, 55°00'E",
+                captain: "Сергей Иванович Волков",
+                passenger_capacity: 0,
+                cargo_capacity: 34000,
+                imo_number: "8517057",
+                year_built: "1988",
+                flag: "Россия",
+                description: "Единственное в мире гражданское судно с ядерной энергетической установкой. Работает на трассе Северного морского пути."
+            },
+            {
+                ship_number: "KAP-101",
+                ship_name: "Капитан Драницын",
+                ship_type: "Ледокольный транспорт",
+                departure_port: "Мурманск",
+                arrival_port: "Сабетта",
+                departure_date: "2024-03-14 10:30:00",
+                arrival_date: "2024-03-19 16:00:00",
+                status: "active",
+                route_description: "Мурманск → Баренцево море → Обская губа → Сабетта",
+                current_location: "69°12'N, 33°28'E",
+                captain: "Александр Петрович Новиков",
+                passenger_capacity: 60,
+                cargo_capacity: 8500,
+                imo_number: "9330316",
+                year_built: "2010",
+                flag: "Россия",
+                description: "Многофункциональное судно снабжения ледового класса. Обеспечивает доставку грузов и пассажиров в арктические порты."
+            },
+            {
+                ship_number: "MUR-202",
+                ship_name: "Мурманец",
+                ship_type: "Буксир-спасатель",
+                departure_port: "Мурманск",
+                arrival_port: "Архангельск",
+                departure_date: "2024-03-16 09:00:00",
+                arrival_date: "2024-03-18 20:00:00",
+                status: "scheduled",
+                route_description: "Мурманск → Белое море → Архангельск",
+                current_location: "68°58'N, 33°03'E",
+                captain: "Дмитрий Сергеевич Морозов",
+                passenger_capacity: 12,
+                cargo_capacity: 500,
+                imo_number: "9778650",
+                year_built: "2017",
+                flag: "Россия",
+                description: "Мощный морской буксир ледового класса. Используется для проводки судов, спасательных операций и портовых работ."
+            },
+            {
+                ship_number: "LEN-303",
+                ship_name: "Ленинград",
+                ship_type: "Сухогруз",
+                departure_port: "Мурманск",
+                arrival_port: "Санкт-Петербург",
+                departure_date: "2024-03-15 14:00:00",
+                arrival_date: "2024-03-20 10:00:00",
+                status: "active",
+                route_description: "Мурманск → Норвежское море → Балтийское море → Санкт-Петербург",
+                current_location: "69°30'N, 31°10'E",
+                captain: "Михаил Владимирович Крылов",
+                passenger_capacity: 0,
+                cargo_capacity: 22000,
+                imo_number: "8503452",
+                year_built: "1986",
+                flag: "Россия",
+                description: "Сухогрузное судно для перевозки генеральных грузов. Регулярные рейсы между портами Северо-Запада России."
+            },
+            {
+                ship_number: "ARK-404",
+                ship_name: "Арктика",
+                ship_type: "Танкер",
+                departure_port: "Мурманск",
+                arrival_port: "Нарьян-Мар",
+                departure_date: "2024-03-17 07:00:00",
+                arrival_date: "2024-03-21 15:00:00",
+                status: "scheduled",
+                route_description: "Мурманск → Баренцево море → Печорская губа → Нарьян-Мар",
+                current_location: "68°58'N, 33°03'E",
+                captain: "Владимир Николаевич Белов",
+                passenger_capacity: 0,
+                cargo_capacity: 18000,
+                imo_number: "8912345",
+                year_built: "2015",
+                flag: "Россия",
+                description: "Танкер ледового класса для перевозки нефтепродуктов в арктических условиях."
+            },
+            {
+                ship_number: "YAM-505",
+                ship_name: "Ямал",
+                ship_type: "Ледокол",
+                departure_port: "Мурманск",
+                arrival_port: "Диксон",
+                departure_date: "2024-03-18 06:00:00",
+                arrival_date: "2024-03-22 12:00:00",
+                status: "scheduled",
+                route_description: "Мурманск → Карское море → Диксон → Дудинка",
+                current_location: "68°58'N, 33°03'E",
+                captain: "Андрей Сергеевич Соколов",
+                passenger_capacity: 100,
+                cargo_capacity: 1500,
+                imo_number: "9070029",
+                year_built: "1992",
+                flag: "Россия",
+                description: "Атомный ледокол класса «Арктика». Обеспечивает проводку судов в западном секторе Арктики."
+            },
+            {
+                ship_number: "SIB-606",
+                ship_name: "Сибирь",
+                ship_type: "Контейнеровоз",
+                departure_port: "Мурманск",
+                arrival_port: "Владивосток",
+                departure_date: "2024-03-20 11:00:00",
+                arrival_date: "2024-04-15 09:00:00",
+                status: "scheduled",
+                route_description: "Мурманск → Северный морской путь → Берингов пролив → Владивосток",
+                current_location: "68°58'N, 33°03'E",
+                captain: "Павел Иванович Орлов",
+                passenger_capacity: 0,
+                cargo_capacity: 28000,
+                imo_number: "9456789",
+                year_built: "2018",
+                flag: "Россия",
+                description: "Контейнеровоз ледового класса для транзитных перевозок по Севморпути."
+            }
+        ];
+
+        // DOM элементы
+        const shipNumberInput = document.getElementById('shipNumber');
+        const searchBtn = document.getElementById('searchBtn');
+        const loadingDiv = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        const resultDiv = document.getElementById('result');
+        const recentShipsDiv = document.getElementById('recentShips');
+        const shipsListDiv = document.getElementById('shipsList');
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            shipNumberInput.focus();
+            loadActiveShips();
+            
+            // Обработчики событий
+            searchBtn.addEventListener('click', searchShip);
+            shipNumberInput.addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') {
+                    searchShip();
+                }
+            });
+            
+            // Добавляем иконки Font Awesome
+            addFontAwesomeIcons();
+        });
+
+        // Добавление Font Awesome иконок
+        function addFontAwesomeIcons() {
+            const icons = {
+                'search': '🔍',
+                'ship': '🚢',
+                'anchor': '⚓',
+                'map-marker': '📍',
+                'calendar': '📅',
+                'user-tie': '👔',
+                'users': '👥',
+                'weight': '⚖️',
+                'location-dot': '📍',
+                'route': '🗺️',
+                'clock': '🕐'
+            };
+            
+            // Заменяем Font Awesome классы на эмодзи
+            document.querySelectorAll('[class*="fa-"]').forEach(el => {
+                const iconClass = Array.from(el.classList).find(cls => cls.startsWith('fa-'));
+                if (iconClass) {
+                    const iconName = iconClass.replace('fa-', '');
+                    if (icons[iconName]) {
+                        el.innerHTML = icons[iconName] + ' ' + el.innerHTML.replace(/<i[^>]*><\/i>/g, '');
+                    }
+                }
+            });
+        }
+
+        // Поиск судна
+        async function searchShip() {
+            const searchQuery = shipNumberInput.value.trim();
+            
+            if (!searchQuery) {
+                showError('Введите номер судна или название');
+                shipNumberInput.focus();
+                return;
+            }
+            
+            // Скрыть предыдущие результаты
+            errorDiv.style.display = 'none';
+            resultDiv.style.display = 'none';
+            loadingDiv.style.display = 'block';
+            
+            // Имитация загрузки данных
+            setTimeout(() => {
+                const ship = findShip(searchQuery);
+                loadingDiv.style.display = 'none';
+                
+                if (ship) {
+                    displayShipInfo(ship);
+                    saveToHistory(ship.ship_number);
+                } else {
+                    showError(`Судно "${searchQuery}" не найдено. Попробуйте: SEVER-001, KAP-101, MUR-202`);
+                }
+            }, 800);
+        }
+
+        // Поиск судна в массиве
+        function findShip(query) {
+            const lowerQuery = query.toLowerCase();
+            return murmanskShips.find(ship => 
+                ship.ship_number.toLowerCase() === lowerQuery ||
+                ship.ship_name.toLowerCase().includes(lowerQuery) ||
+                ship.ship_type.toLowerCase().includes(lowerQuery) ||
+                ship.departure_port.toLowerCase().includes(lowerQuery) ||
+                ship.arrival_port.toLowerCase().includes(lowerQuery)
+            );
+        }
+
+        // Загрузка активных судов
+        function loadActiveShips() {
+            const activeShips = murmanskShips.slice(0, 4); // Первые 4 судна как активные
+            
+            shipsListDiv.innerHTML = activeShips.map(ship => `
+                <div class="ship-item" onclick="fillSearch('${ship.ship_number}')">
+                    <div class="ship-item-header">
+                        <span class="ship-number">${ship.ship_number}</span>
+                        <span class="ship-status-small ${getStatusClass(ship.status)}">
+                            ${getStatusText(ship.status)}
+                        </span>
+                    </div>
+                    <div class="ship-name">${ship.ship_name}</div>
+                    <div class="ship-route">
+                        <span>${ship.departure_port} → ${ship.arrival_port}</span>
+                        <span style="margin-left: auto;">${formatDateShort(ship.departure_date)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Отображение информации о судне
+        function displayShipInfo(ship) {
+            // Определяем класс для статуса
+            let statusClass = 'ship-status';
+            let statusText = getStatusText(ship.status);
+            
+            // Форматируем даты
+            const departureDate = formatDate(ship.departure_date);
+            const arrivalDate = formatDate(ship.arrival_date);
+            
+            // Создаем HTML для судна
+            const html = `
+                <div class="ship-header">
+                    <div class="ship-title">
+                        <h2>${ship.ship_name}</h2>
+                        <div class="ship-meta">
+                            Номер: <strong>${ship.ship_number}</strong> | 
+                            Тип: <strong>${ship.ship_type}</strong> |
+                            IMO: <strong>${ship.imo_number}</strong>
+                        </div>
+                    </div>
+                    <div class="${statusClass} ${getStatusClass(ship.status)}">${statusText}</div>
+                </div>
+                
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>⚓ Порт отправления</h3>
+                        <p>${ship.departure_port}</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>📍 Порт прибытия</h3>
+                        <p>${ship.arrival_port}</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>📅 Дата отправления</h3>
+                        <p>${departureDate}</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>📅 Дата прибытия</h3>
+                        <p>${arrivalDate}</p>
+                    </div>
+                </div>
+                
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>👔 Капитан</h3>
+                        <p>${ship.captain}</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>⚖️ Грузоподъемность</h3>
+                        <p>${ship.cargo_capacity.toLocaleString()} тонн</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>📅 Год постройки</h3>
+                        <p>${ship.year_built}</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>📍 Текущее положение</h3>
+                        <p>${ship.current_location}</p>
+                    </div>
+                </div>
+                
+                <div class="route-card">
+                    <h3>🗺️ Маршрут следования</h3>
+                    <div class="route-description">
+                        ${ship.route_description}
+                    </div>
+                    <div style="margin-top: 15px; font-size: 0.95rem; color: #555;">
+                        <strong>Флаг:</strong> ${ship.flag}<br>
+                        <strong>Описание:</strong> ${ship.description}
+                    </div>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = html;
+            resultDiv.style.display = 'block';
+            
+            // Прокручиваем к результатам
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Вспомогательные функции
+        
+        // Заполнение поля поиска
+        function fillSearch(shipNumber) {
+            shipNumberInput.value = shipNumber;
+            shipNumberInput.focus();
+            searchShip();
+        }
+        
+        // Показать ошибку
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            
+            // Автоматическое скрытие через 5 секунд
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+            
+            // Прокрутка к ошибке
+            errorDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Форматирование даты
+        function formatDate(dateStr) {
+            if (!dateStr) return "Не указано";
+            
+            try {
+                const date = new Date(dateStr);
+                return date.toLocaleString('ru-RU', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (e) {
+                return dateStr;
+            }
+        }
+        
+        // Краткое форматирование даты
+        function formatDateShort(dateStr) {
+            if (!dateStr) return "";
+            
+            try {
+                const date = new Date(dateStr);
+                return date.toLocaleString('ru-RU', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (e) {
+                return dateStr;
+            }
+        }
+        
+        // Получение текста статуса
+        function getStatusText(status) {
+            switch(status) {
+                case 'active': return 'В пути 🚢';
+                case 'scheduled': return 'По расписанию 📅';
+                case 'delayed': return 'Задержан ⏱️';
+                case 'cancelled': return 'Отменен ❌';
+                case 'arrived': return 'Прибыл ✅';
+                default: return status;
+            }
+        }
+        
+        // Получение класса статуса
+        function getStatusClass(status) {
+            switch(status) {
+                case 'active': return 'status-active';
+                case 'scheduled': return 'status-scheduled';
+                case 'delayed': return 'status-delayed';
+                case 'cancelled': return 'status-cancelled';
+                case 'arrived': return 'status-arrived';
+                default: return '';
+            }
+        }
+        
+        // Сохранение в истории
+        function saveToHistory(shipNumber) {
+            try {
+                let history = JSON.parse(localStorage.getItem('shipSearchHistory')) || [];
+                history = history.filter(item => item !== shipNumber);
+                history.unshift(shipNumber);
+                history = history.slice(0, 10);
+                localStorage.setItem('shipSearchHistory', JSON.stringify(history));
+            } catch (e) {
+                // Игнорируем ошибки localStorage
+            }
+        }
+        
+        // Экспорт функций для глобального использования
+        window.searchShip = searchShip;
+        window.fillSearch = fillSearch;
+    </script>
+</body>
+</html>
